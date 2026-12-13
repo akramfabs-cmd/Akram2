@@ -1,0 +1,35 @@
+# FABS Import Manager — docker-compose adapté pour Coolify
+# Les variables d'environnement se définissent dans Coolify :
+#   Application → Environment Variables
+# Elles sont injectées automatiquement au redéploiement.
+services:
+  fabs-import-manager:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3000}
+      DATA_DIR: ${DATA_DIR:-./data}
+      # Les 3 variables ci-dessous sont OBLIGATOIRES : si elles manquent,
+      # le serveur s'arrête immédiatement (message clair dans les logs Coolify).
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET manquant dans Coolify}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?ADMIN_USERNAME manquant dans Coolify}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant dans Coolify}
+      # 1 si accès via un domaine / proxy Coolify (Traefik), 0 si accès direct par IP:port
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      JSON_LIMIT: ${JSON_LIMIT:-15mb}
+      # Intégrations facultatives
+      N8N_WEBHOOK_BASE_URL: ${N8N_WEBHOOK_BASE_URL:-}
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN:-}
+      LIBRECHAT_URL: ${LIBRECHAT_URL:-}
+      APP_ORIGIN: ${APP_ORIGIN:-}
+    ports:
+      # Accès direct : http://IP_DU_SERVEUR:3000
+      # Si le port 3000 est déjà occupé sur le serveur, remplacer par ex. "3001:3000"
+      - "3000:3000"
+    volumes:
+      - fabs_data:/app/data
+
+volumes:
+  fabs_data:

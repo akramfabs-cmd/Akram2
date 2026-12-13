@@ -1,0 +1,19 @@
+# Dépendances
+node_modules/
+
+# Variables d'environnement — NE JAMAIS COMMITTER
+.env
+.env.*
+!.env.example
+
+# Données locales (SQLite, sessions)
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# Journaux et système
+npm-debug.log*
+.DS_Store
+Thumbs.db
